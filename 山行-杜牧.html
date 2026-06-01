@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>山行 · 杜牧</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'STKaiti', 'KaiTi', 'SimKai', serif;
+    background: linear-gradient(135deg, #ff6b35 0%, #f7c59f 30%, #ffdd99 60%, #ff8c42 100%);
+    min-height: 100vh;
+    padding: 20px;
+  }
+
+  /* 树叶飘落动画 */
+  .leaf {
+    position: fixed;
+    top: -60px;
+    font-size: 28px;
+    animation: fall linear infinite;
+    z-index: 0;
+    pointer-events: none;
+    opacity: 0.7;
+  }
+  @keyframes fall {
+    0% { transform: translateY(0) rotate(0deg); opacity: 0.8; }
+    100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+  }
+
+  .container {
+    max-width: 900px;
+    margin: 0 auto;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* 头部 */
+  .header {
+    text-align: center;
+    background: rgba(255,255,255,0.92);
+    border-radius: 24px;
+    padding: 30px 20px 20px;
+    margin-bottom: 24px;
+    box-shadow: 0 8px 32px rgba(180,60,0,0.18);
+    border: 3px solid #e8782a;
+  }
+  .poem-title {
+    font-size: 52px;
+    color: #b83200;
+    font-weight: bold;
+    text-shadow: 2px 2px 4px rgba(180,50,0,0.2);
+    letter-spacing: 8px;
+  }
+  .poem-author {
+    font-size: 22px;
+    color: #8b4513;
+    margin-top: 8px;
+    letter-spacing: 4px;
+  }
+  .poem-author .pinyin {
+    font-size: 14px;
+    color: #c47a3a;
+    font-family: 'Arial', sans-serif;
+    display: block;
+    margin-bottom: 4px;
+    letter-spacing: 2px;
+  }
+
+  /* 场景插图区 */
+  .scene-art {
+    text-align: center;
+    margin-bottom: 24px;
+    background: rgba(255,255,255,0.85);
+    border-radius: 20px;
+    padding: 20px;
+    box-shadow: 0 4px 20px rgba(180,60,0,0.12);
+  }
+  .scene-svg {
+    width: 100%;
+    max-width: 700px;
+    height: auto;
+    border-radius: 12px;
+  }
+  .scene-caption {
+    font-size: 16px;
+    color: #8b4513;
+    margin-top: 10px;
+    font-style: italic;
+  }
+
+  /* 全诗卡片 */
+  .full-poem {
+    background: rgba(255,255,255,0.92);
+    border-radius: 20px;
+    padding: 28px;
+    margin-bottom: 24px;
+    box-shadow: 0 4px 20px rgba(180,60,0,0.12);
+    border: 2px solid #e8a050;
+    text-align: center;
+  }
+  .full-poem h2 {
+    font-size: 20px;
+    color: #b83200;
+    margin-bottom: 16px;
+    letter-spacing: 2px;
+  }
+  .poem-line {
+    font-size: 32px;
+    color: #3d1a00;
+    line-height: 2;
+    letter-spacing: 6px;
+  }
+
+  /* 逐句讲解 */
+  .lines-section h2 {
+    font-size: 24px;
+    color: #b83200;
+    text-align: center;
+    margin-bottom: 16px;
+    letter-spacing: 4px;
+  }
+  .line-card {
+    background: rgba(255,255,255,0.92);
+    border-radius: 20px;
+    padding: 24px;
+    margin-bottom: 20px;
+    box-shadow: 0 4px 20px rgba(180,60,0,0.10);
+    border-left: 6px solid #e8782a;
+  }
+  .line-text {
+    font-size: 36px;
+    color: #3d1a00;
+    letter-spacing: 8px;
+    margin-bottom: 14px;
+    text-align: center;
+  }
+  .line-pinyin-row {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+  }
+  .char-block {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 44px;
+  }
+  .char-pinyin {
+    font-size: 13px;
+    color: #e8782a;
+    font-family: 'Arial', sans-serif;
+    height: 18px;
+    line-height: 18px;
+    margin-bottom: 2px;
+  }
+  .char-text {
+    font-size: 28px;
+    color: #3d1a00;
+    font-weight: bold;
+  }
+  .line-meaning {
+    font-size: 15px;
+    color: #6b3a1f;
+    background: #fff8ee;
+    border-radius: 10px;
+    padding: 10px 14px;
+    margin-top: 6px;
+    line-height: 1.8;
+    border-left: 3px solid #f0a050;
+  }
+  .line-meaning strong {
+    color: #b83200;
+  }
+
+  /* 词语详解 */
+  .words-section {
+    background: rgba(255,255,255,0.92);
+    border-radius: 20px;
+    padding: 24px;
+    margin-bottom: 24px;
+    box-shadow: 0 4px 20px rgba(180,60,0,0.10);
+  }
+  .words-section h2 {
+    font-size: 22px;
+    color: #b83200;
+    margin-bottom: 16px;
+    text-align: center;
+    letter-spacing: 4px;
+  }
+  .words-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 14px;
+  }
+  .word-item {
+    background: linear-gradient(135deg, #fff8f0, #ffe8cc);
+    border-radius: 14px;
+    padding: 14px;
+    border: 1.5px solid #f0a050;
+    text-align: center;
+  }
+  .word-char {
+    font-size: 32px;
+    color: #b83200;
+    font-weight: bold;
+  }
+  .word-pinyin {
+    font-size: 13px;
+    color: #e8782a;
+    font-family: 'Arial', sans-serif;
+    margin: 4px 0;
+  }
+  .word-def {
+    font-size: 13px;
+    color: #5a3015;
+    line-height: 1.6;
+  }
+
+  /* 趣味问答 */
+  .quiz-section {
+    background: rgba(255,255,255,0.92);
+    border-radius: 20px;
+    padding: 24px;
+    margin-bottom: 24px;
+    box-shadow: 0 4px 20px rgba(180,60,0,0.10);
+  }
+  .quiz-section h2 {
+    font-size: 22px;
+    color: #b83200;
+    margin-bottom: 16px;
+    text-align: center;
+  }
+  .quiz-item {
+    background: #fff8ee;
+    border-radius: 12px;
+    padding: 14px 18px;
+    margin-bottom: 12px;
+    border: 1.5px solid #f0a050;
+  }
+  .quiz-q { font-size: 15px; color: #3d1a00; font-weight: bold; margin-bottom: 8px; }
+  .quiz-a {
+    font-size: 14px;
+    color: #5a3015;
+    background: #ffe0b0;
+    border-radius: 8px;
+    padding: 8px 12px;
+    display: none;
+    cursor: default;
+  }
+  .show-btn {
+    background: #e8782a;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 6px 16px;
+    font-size: 13px;
+    cursor: pointer;
+    font-family: inherit;
+    transition: background 0.2s;
+  }
+  .show-btn:hover { background: #b83200; }
+
+  /* 底部 */
+  .footer {
+    text-align: center;
+    padding: 20px;
+    color: rgba(120,50,0,0.7);
+    font-size: 14px;
+  }
+  .nav-links {
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+    margin-top: 16px;
+    flex-wrap: wrap;
+  }
+  .nav-btn {
+    background: rgba(255,255,255,0.85);
+    color: #b83200;
+    text-decoration: none;
+    padding: 10px 22px;
+    border-radius: 20px;
+    font-size: 15px;
+    border: 2px solid #e8782a;
+    transition: all 0.2s;
+    font-family: inherit;
+  }
+  .nav-btn:hover { background: #e8782a; color: white; }
+</style>
+</head>
+<body>
+
+<!-- 飘落树叶 -->
+<div class="leaf" style="left:5%;animation-duration:6s;animation-delay:0s;">🍂</div>
+<div class="leaf" style="left:15%;animation-duration:8s;animation-delay:1s;">🍁</div>
+<div class="leaf" style="left:28%;animation-duration:7s;animation-delay:2s;">🍂</div>
+<div class="leaf" style="left:42%;animation-duration:9s;animation-delay:0.5s;">🍁</div>
+<div class="leaf" style="left:58%;animation-duration:6.5s;animation-delay:3s;">🍂</div>
+<div class="leaf" style="left:72%;animation-duration:8.5s;animation-delay:1.5s;">🍁</div>
+<div class="leaf" style="left:85%;animation-duration:7.5s;animation-delay:2.5s;">🍂</div>
+<div class="leaf" style="left:93%;animation-duration:5.5s;animation-delay:4s;">🍁</div>
+
+<div class="container">
+
+  <!-- 标题 -->
+  <div class="header">
+    <div class="poem-title">山 行</div>
+    <div class="poem-author">
+      <span class="pinyin">táng &nbsp; dù &nbsp; mù</span>
+      〔唐〕杜 牧
+    </div>
+  </div>
+
+  <!-- 场景插图 -->
+  <div class="scene-art">
+    <svg class="scene-svg" viewBox="0 0 700 300" xmlns="http://www.w3.org/2000/svg">
+      <!-- 天空 -->
+      <defs>
+        <linearGradient id="sky1" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" style="stop-color:#87CEEB"/>
+          <stop offset="100%" style="stop-color:#FFD699"/>
+        </linearGradient>
+        <linearGradient id="mt1" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" style="stop-color:#8B7355"/>
+          <stop offset="100%" style="stop-color:#5C4A2A"/>
+        </linearGradient>
+      </defs>
+      <rect width="700" height="300" fill="url(#sky1)"/>
+      <!-- 远山 -->
+      <polygon points="0,200 120,80 240,200" fill="#A0926B" opacity="0.6"/>
+      <polygon points="150,200 320,60 490,200" fill="#8B7355" opacity="0.7"/>
+      <polygon points="400,200 560,90 700,200" fill="#7A6245" opacity="0.6"/>
+      <!-- 白云 -->
+      <ellipse cx="120" cy="70" rx="50" ry="22" fill="white" opacity="0.85"/>
+      <ellipse cx="90" cy="68" rx="30" ry="18" fill="white" opacity="0.85"/>
+      <ellipse cx="150" cy="65" rx="35" ry="18" fill="white" opacity="0.85"/>
+      <ellipse cx="500" cy="50" rx="55" ry="20" fill="white" opacity="0.80"/>
+      <ellipse cx="470" cy="48" rx="32" ry="15" fill="white" opacity="0.80"/>
+      <!-- 地面 -->
+      <rect x="0" y="200" width="700" height="100" fill="#8B6914"/>
+      <!-- 小路（石径） -->
+      <path d="M350,300 Q380,230 420,180 Q450,140 480,100" stroke="#D4B483" stroke-width="18" fill="none" stroke-linecap="round" opacity="0.9"/>
+      <path d="M350,300 Q380,230 420,180 Q450,140 480,100" stroke="#C4A46A" stroke-width="8" fill="none" stroke-linecap="round" stroke-dasharray="15,12" opacity="0.7"/>
+      <!-- 枫树 红叶 -->
+      <g transform="translate(80,150)">
+        <rect x="-6" y="20" width="12" height="60" fill="#5C3D11"/>
+        <circle cx="0" cy="10" r="45" fill="#CC3300" opacity="0.9"/>
+        <circle cx="-20" cy="20" r="30" fill="#DD4400" opacity="0.8"/>
+        <circle cx="22" cy="15" r="32" fill="#BB2200" opacity="0.8"/>
+        <circle cx="5" cy="-10" r="28" fill="#FF4400" opacity="0.7"/>
+      </g>
+      <g transform="translate(200,130)">
+        <rect x="-5" y="25" width="10" height="55" fill="#5C3D11"/>
+        <circle cx="0" cy="12" r="40" fill="#DD3300" opacity="0.85"/>
+        <circle cx="-18" cy="22" r="28" fill="#CC2200" opacity="0.8"/>
+        <circle cx="20" cy="18" r="28" fill="#EE4400" opacity="0.7"/>
+      </g>
+      <!-- 右边大枫树 -->
+      <g transform="translate(600,110)">
+        <rect x="-8" y="30" width="14" height="80" fill="#5C3D11"/>
+        <circle cx="0" cy="10" r="55" fill="#FF3300" opacity="0.85"/>
+        <circle cx="-25" cy="25" r="38" fill="#DD2200" opacity="0.8"/>
+        <circle cx="28" cy="20" r="40" fill="#EE4400" opacity="0.75"/>
+        <circle cx="5" cy="-15" r="32" fill="#FF6600" opacity="0.7"/>
+      </g>
+      <!-- 马车/人 -->
+      <g transform="translate(330,195)">
+        <!-- 人 -->
+        <circle cx="0" cy="-20" r="8" fill="#8B4513"/>
+        <rect x="-5" y="-12" width="10" height="18" fill="#4A2C00" rx="2"/>
+        <line x1="-5" y1="-12" x2="-14" y2="-2" stroke="#4A2C00" stroke-width="3"/>
+        <line x1="5" y1="-12" x2="8" y2="-2" stroke="#4A2C00" stroke-width="3"/>
+        <!-- 帽子 -->
+        <ellipse cx="0" cy="-28" rx="10" ry="4" fill="#3A1C00"/>
+        <rect x="-6" y="-34" width="12" height="8" fill="#3A1C00" rx="2"/>
+      </g>
+      <!-- 人家（小屋） -->
+      <g transform="translate(470,155)">
+        <rect x="-20" y="-10" width="40" height="30" fill="#D4A55A"/>
+        <polygon points="-24,-10 24,-10 0,-35" fill="#8B3A00"/>
+        <rect x="-5" y="5" width="10" height="15" fill="#6B3A00"/>
+        <rect x="-15" y="-5" width="8" height="8" fill="#ADD8E6" opacity="0.7"/>
+      </g>
+      <!-- 落叶 -->
+      <text x="260" y="170" font-size="16" fill="#CC3300" opacity="0.8">🍁</text>
+      <text x="510" y="200" font-size="14" fill="#DD4400" opacity="0.7">🍂</text>
+      <text x="140" y="220" font-size="18" fill="#BB2200" opacity="0.6">🍁</text>
+    </svg>
+    <div class="scene-caption">🍁 寒山石径，霜叶红如二月花 🍁</div>
+  </div>
+
+  <!-- 全诗 -->
+  <div class="full-poem">
+    <h2>📖 全诗朗读</h2>
+    <div class="poem-line">远上寒山石径斜，</div>
+    <div class="poem-line">白云生处有人家。</div>
+    <div class="poem-line">停车坐爱枫林晚，</div>
+    <div class="poem-line">霜叶红于二月花。</div>
+  </div>
+
+  <!-- 逐句讲解 -->
+  <div class="lines-section">
+    <h2>🔍 逐句讲解</h2>
+
+    <!-- 第一句 -->
+    <div class="line-card">
+      <div class="line-pinyin-row">
+        <div class="char-block"><span class="char-pinyin">yuǎn</span><span class="char-text">远</span></div>
+        <div class="char-block"><span class="char-pinyin">shàng</span><span class="char-text">上</span></div>
+        <div class="char-block"><span class="char-pinyin">hán</span><span class="char-text">寒</span></div>
+        <div class="char-block"><span class="char-pinyin">shān</span><span class="char-text">山</span></div>
+        <div class="char-block"><span class="char-pinyin">shí</span><span class="char-text">石</span></div>
+        <div class="char-block"><span class="char-pinyin">jìng</span><span class="char-text">径</span></div>
+        <div class="char-block"><span class="char-pinyin">xié</span><span class="char-text">斜，</span></div>
+      </div>
+      <div class="line-meaning">
+        🏔️ <strong>意思：</strong>一条用石头铺成的弯弯小路，一直向上延伸到<strong>很远很远的寒冷山上</strong>。<br>
+        ✏️ <strong>字解：</strong>「寒山」= 深秋天气凉了的山 | 「石径」= 石头铺的小路 | 「斜」= 这里读 <em>xié</em>，弯弯曲曲、倾斜向上的意思
+      </div>
+    </div>
+
+    <!-- 第二句 -->
+    <div class="line-card">
+      <div class="line-pinyin-row">
+        <div class="char-block"><span class="char-pinyin">bái</span><span class="char-text">白</span></div>
+        <div class="char-block"><span class="char-pinyin">yún</span><span class="char-text">云</span></div>
+        <div class="char-block"><span class="char-pinyin">shēng</span><span class="char-text">生</span></div>
+        <div class="char-block"><span class="char-pinyin">chù</span><span class="char-text">处</span></div>
+        <div class="char-block"><span class="char-pinyin">yǒu</span><span class="char-text">有</span></div>
+        <div class="char-block"><span class="char-pinyin">rén</span><span class="char-text">人</span></div>
+        <div class="char-block"><span class="char-pinyin">jiā</span><span class="char-text">家。</span></div>
+      </div>
+      <div class="line-meaning">
+        🏡 <strong>意思：</strong>在白云飘起的地方，隐隐约约有几户<strong>人家住在那里</strong>。<br>
+        ✏️ <strong>字解：</strong>「生处」= 云彩冒出来的地方 | 「人家」= 住着人的房子 | 这句说明山很高，高到和白云在一起！
+      </div>
+    </div>
+
+    <!-- 第三句 -->
+    <div class="line-card">
+      <div class="line-pinyin-row">
+        <div class="char-block"><span class="char-pinyin">tíng</span><span class="char-text">停</span></div>
+        <div class="char-block"><span class="char-pinyin">chē</span><span class="char-text">车</span></div>
+        <div class="char-block"><span class="char-pinyin">zuò</span><span class="char-text">坐</span></div>
+        <div class="char-block"><span class="char-pinyin">ài</span><span class="char-text">爱</span></div>
+        <div class="char-block"><span class="char-pinyin">fēng</span><span class="char-text">枫</span></div>
+        <div class="char-block"><span class="char-pinyin">lín</span><span class="char-text">林</span></div>
+        <div class="char-block"><span class="char-pinyin">wǎn</span><span class="char-text">晚，</span></div>
+      </div>
+      <div class="line-meaning">
+        🍁 <strong>意思：</strong>诗人<strong>停下马车</strong>，因为他太喜欢这片傍晚的枫树林了，舍不得走！<br>
+        ✏️ <strong>字解：</strong>「停车」= 把马车停下来 | 「坐」= 因为（古文用法，不是"坐下"） | 「枫林晚」= 傍晚时分的枫树林，那时叶子红得特别美！
+      </div>
+    </div>
+
+    <!-- 第四句 -->
+    <div class="line-card">
+      <div class="line-pinyin-row">
+        <div class="char-block"><span class="char-pinyin">shuāng</span><span class="char-text">霜</span></div>
+        <div class="char-block"><span class="char-pinyin">yè</span><span class="char-text">叶</span></div>
+        <div class="char-block"><span class="char-pinyin">hóng</span><span class="char-text">红</span></div>
+        <div class="char-block"><span class="char-pinyin">yú</span><span class="char-text">于</span></div>
+        <div class="char-block"><span class="char-pinyin">èr</span><span class="char-text">二</span></div>
+        <div class="char-block"><span class="char-pinyin">yuè</span><span class="char-text">月</span></div>
+        <div class="char-block"><span class="char-pinyin">huā</span><span class="char-text">花。</span></div>
+      </div>
+      <div class="line-meaning">
+        🌸 <strong>意思：</strong>经霜打过的枫叶，比二月里盛开的春花还要<strong>红艳漂亮</strong>！<br>
+        ✏️ <strong>字解：</strong>「霜叶」= 被霜打过的叶子（深秋时节） | 「于」= 比 | 「二月花」= 春天二月盛开的花 | 这句是全诗最出名的一句，说秋天的红叶比春花还美！
+      </div>
+    </div>
+  </div>
+
+  <!-- 重点词语 -->
+  <div class="words-section">
+    <h2>📚 重点字词</h2>
+    <div class="words-grid">
+      <div class="word-item">
+        <div class="word-char">寒</div>
+        <div class="word-pinyin">hán</div>
+        <div class="word-def">寒冷、凉意<br>深秋的山有寒意</div>
+      </div>
+      <div class="word-item">
+        <div class="word-char">径</div>
+        <div class="word-pinyin">jìng</div>
+        <div class="word-def">小路<br>比路更窄的小道</div>
+      </div>
+      <div class="word-item">
+        <div class="word-char">斜</div>
+        <div class="word-pinyin">xié</div>
+        <div class="word-def">倾斜、弯曲<br>小路弯弯向上延伸</div>
+      </div>
+      <div class="word-item">
+        <div class="word-char">生</div>
+        <div class="word-pinyin">shēng</div>
+        <div class="word-def">产生、冒出<br>白云从山间升起</div>
+      </div>
+      <div class="word-item">
+        <div class="word-char">坐</div>
+        <div class="word-pinyin">zuò</div>
+        <div class="word-def">因为（古文）<br>不是"坐下"的意思</div>
+      </div>
+      <div class="word-item">
+        <div class="word-char">枫</div>
+        <div class="word-pinyin">fēng</div>
+        <div class="word-def">枫树<br>秋天叶子会变红</div>
+      </div>
+      <div class="word-item">
+        <div class="word-char">霜</div>
+        <div class="word-pinyin">shuāng</div>
+        <div class="word-def">霜冻<br>秋天早上草上的白色冰晶</div>
+      </div>
+      <div class="word-item">
+        <div class="word-char">于</div>
+        <div class="word-pinyin">yú</div>
+        <div class="word-def">比（古文）<br>红于 = 比…更红</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 趣味问答 -->
+  <div class="quiz-section">
+    <h2>🎯 小测验</h2>
+    <div class="quiz-item">
+      <div class="quiz-q">❓ 诗人为什么停下马车？</div>
+      <button class="show-btn" onclick="this.nextElementSibling.style.display='block';this.style.display='none'">点击看答案 👀</button>
+      <div class="quiz-a">🍁 因为他太喜欢那片美丽的枫树林了！枫叶在傍晚阳光下红得像火一样，太漂亮了，舍不得走。</div>
+    </div>
+    <div class="quiz-item">
+      <div class="quiz-q">❓ "霜叶红于二月花"是什么意思？</div>
+      <button class="show-btn" onclick="this.nextElementSibling.style.display='block';this.style.display='none'">点击看答案 👀</button>
+      <div class="quiz-a">🌸 被霜打过的枫叶，比春天二月的花还要红、还要美！这句话赞美秋天的枫叶比春花更漂亮。</div>
+    </div>
+    <div class="quiz-item">
+      <div class="quiz-q">❓ 诗里写到了哪些景物？（说出3个以上）</div>
+      <button class="show-btn" onclick="this.nextElementSibling.style.display='block';this.style.display='none'">点击看答案 👀</button>
+      <div class="quiz-a">⛰️ 寒山、石径（石头小路）、白云、人家（房子）、枫树林、霜叶（红枫叶）！共6种景物。</div>
+    </div>
+  </div>
+
+  <!-- 导航 -->
+  <div class="footer">
+    <div>🍁 三年级古诗学习 🍁</div>
+    <div class="nav-links">
+      <a class="nav-btn" href="赠刘景文-苏轼.html">📜 下一首：赠刘景文 →</a>
+      <a class="nav-btn" href="夜书所见-叶绍翁.html">🌙 夜书所见 →</a>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>
